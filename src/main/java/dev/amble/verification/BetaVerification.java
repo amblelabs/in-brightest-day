@@ -31,6 +31,7 @@ public class BetaVerification {
 
     public static final Logger LOGGER = LoggerFactory.getLogger(BetaVerification.class);
 
+    private static final Gson GSON = new Gson();
     private static final long TIMEOUT = 60_000L; // 60 seconds
 
     private static int PORT = 54321;
@@ -46,6 +47,8 @@ public class BetaVerification {
     private static final BetaTokenPrefs PREFS = new BetaTokenPrefs(BrightestDay.class, BrightestDay.MOD_ID);
 
     public static ServerData SERVER_DATA;
+    private static CompletableFuture<Void> serverDataFuture;
+    
     private static String RECEIVED_TOKEN;
 
     private static HttpServer SERVER;
@@ -123,13 +126,27 @@ public class BetaVerification {
     }
 
     public static CompletableFuture<Void> fetchServerData() {
-        return downloadAsString("https://amblelabs.dev/data.json").exceptionally(throwable -> {
-            LOGGER.error("Failed to access the server data, falling back", throwable);
-            return new Gson().toJson(new ServerData("https://verifier.amblelabs.dev"));
-        }).thenAccept(s -> {
-            SERVER_DATA = new Gson().fromJson(s, ServerData.class);
-            LOGGER.info("Successfully fetched server data: {}", SERVER_DATA);
-        });
+        CompletableFuture<Void> future = serverDataFuture;
+        if (future == null) {
+            synchronized (BetaVerification.class) {
+                future = serverDataFuture;
+                if (future == null) {
+                    future = downloadAsString("https://amblelabs.dev/data.json")
+                            .thenApply(GSON::fromJson) // String -> ServerData
+                            .thenApply(parsed -> (ServerData) parsed)
+                            .exceptionally(throwable -> {
+                                LOGGER.error("Failed to access the server data, falling back", throwable);
+                                return new ServerData("https://verifier.amblelabs.dev");
+                            })
+                            .thenAccept(data -> {
+                                SERVER_DATA = data;
+                                LOGGER.info("Successfully fetched server data: {}", data);
+                            });
+                    serverDataFuture = future;
+                }
+            }
+        }
+        return future;
     }
 
     public static void startAndWaitForToken(BooleanConsumer consumer) {
@@ -154,6 +171,7 @@ public class BetaVerification {
             for (int port = PORT; SERVER == null && port < PORT + 5; port++) {
                 try {
                     SERVER = createServer(port);
+                    break;
                 } catch (BindException e) {
                     LOGGER.error("Failed to bind to port {}", port, e);
                 }
