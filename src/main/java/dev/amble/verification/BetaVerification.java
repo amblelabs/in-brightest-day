@@ -32,7 +32,8 @@ public class BetaVerification {
     public static final Logger LOGGER = LoggerFactory.getLogger(BetaVerification.class);
 
     private static final long TIMEOUT = 60_000L; // 60 seconds
-    private static final int PORT = 54321;
+
+    private static int PORT = 54321;
 
     public static final int UNVERIFIED_PER_VERIFIED = 3;
 
@@ -144,6 +145,7 @@ public class BetaVerification {
     }
 
     private static HttpServer createServer(int port) throws IOException {
+        PORT = port;
         return HttpServer.create(new InetSocketAddress(port), 0);
     }
 
@@ -154,7 +156,6 @@ public class BetaVerification {
                     SERVER = createServer(port);
                 } catch (BindException e) {
                     LOGGER.error("Failed to bind to port {}", port, e);
-                    break;
                 }
             }
 
