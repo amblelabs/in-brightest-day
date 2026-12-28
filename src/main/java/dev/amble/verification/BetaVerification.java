@@ -132,8 +132,7 @@ public class BetaVerification {
                 future = serverDataFuture;
                 if (future == null) {
                     future = downloadAsString("https://amblelabs.dev/data.json")
-                            .thenApply(GSON::fromJson) // String -> ServerData
-                            .thenApply(parsed -> (ServerData) parsed)
+                            .thenApply(s -> GSON.fromJson(s, ServerData.class)) // String -> ServerData
                             .exceptionally(throwable -> {
                                 LOGGER.error("Failed to access the server data, falling back", throwable);
                                 return new ServerData("https://verifier.amblelabs.dev");
