@@ -294,7 +294,7 @@ public final class SpectrumCommands {
 
     private static int chargeSet(CommandContext<CommandSourceStack> context, int amount) throws CommandSyntaxException {
         ServerPlayer player = target(context);
-        ItemStack ring = BrightestDayAttachments.getRing(player);
+        ItemStack ring = PowerRingItem.getWornRing(player);
         LanternCorps corps = PowerRingItem.getCorps(ring).orElse(null);
         if (corps == null) {
             context.getSource().sendFailure(Component.literal(player.getScoreboardName() + " has no ring"));
