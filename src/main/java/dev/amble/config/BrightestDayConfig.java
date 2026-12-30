@@ -220,7 +220,7 @@ public class BrightestDayConfig extends Config {
     public int selfHealDrainPerSecond = 2;
 
     
-    public ConfigGroup selfHeal = new ConfigGroup("selfHeal");
+    public ConfigGroup shield = new ConfigGroup("shield");
     @ValidatedInt.Restrict(min = 1, max = 200)
     public int shieldCooldownTicks = 6;
 
