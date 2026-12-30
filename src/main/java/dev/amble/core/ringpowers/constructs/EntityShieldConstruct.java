@@ -26,7 +26,7 @@ public class EntityShieldConstruct extends ConstructRingPower {
 
     @Override
     public int cooldownTicks(int size) {
-        return BrightestDayConfig.get().shieldCooldown;
+        return BrightestDayConfig.get().shieldCooldownTicks;
     }
 
     @Override
