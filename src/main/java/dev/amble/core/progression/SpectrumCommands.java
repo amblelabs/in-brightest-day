@@ -94,6 +94,7 @@ public final class SpectrumCommands {
                         .then(moderators("battery")
                                 .then(literal("list").executes(SpectrumCommands::batteryList))
                                 .then(literal("activate").executes(SpectrumCommands::batteryActivate))
+                                .then(literal("deactivate").executes(SpectrumCommands::batteryDeactivate))
                                 .then(literal("remove").then(Commands.argument("pos", BlockPosArgument.blockPos())
                                         .executes(context -> batteryRemove(context, BlockPosArgument.getBlockPos(context, "pos"))))))
                         .then(literal("corps")
@@ -432,6 +433,12 @@ public final class SpectrumCommands {
         WorldProgress.update(context.getSource().getServer(), state -> state.withBatteries(state.batteries().stream().map(battery -> battery.withHealth(WorldProgress.Battery.MAX_HEALTH).withLit(true).withActive(true)).toList()));
         CentralPowerBattery.broadcast(context.getSource().getServer());
         return reply(context, Component.literal("Activated all registered batteries"));
+    }
+
+    private static int batteryDeactivate(CommandContext<CommandSourceStack> context) {
+        WorldProgress.update(context.getSource().getServer(), state -> state.withBatteries(state.batteries().stream().map(battery -> battery.withHealth(0).withLit(false).withActive(false)).toList()));
+        CentralPowerBattery.broadcast(context.getSource().getServer());
+        return reply(context, Component.literal("Deactivated all registered batteries"));
     }
 
     private static int pilgrimageStatus(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
