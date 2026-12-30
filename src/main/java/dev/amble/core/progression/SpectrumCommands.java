@@ -302,7 +302,6 @@ public final class SpectrumCommands {
         }
         int value = amount < 0 ? RingRanks.capacity(player, corps) : Math.min(amount, RingRanks.capacity(player, corps));
         ring.set(BrightestDayComponents.POWER_TYPE, value);
-        BrightestDayAttachments.setRing(player, ring);
         return reply(context, Component.literal("Set " + player.getScoreboardName() + "'s charge to " + value));
     }
 
