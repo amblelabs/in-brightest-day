@@ -128,6 +128,7 @@ public class OfficialServerScreen extends Screen {
 
     private void join() {
         ServerData target = new ServerData(OfficialServer.NAME, OfficialServer.IP, ServerData.Type.OTHER);
+        target.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
         ConnectScreen.startConnecting(this, this.minecraft, ServerAddress.parseString(OfficialServer.IP), target, false, null);
     }
 
