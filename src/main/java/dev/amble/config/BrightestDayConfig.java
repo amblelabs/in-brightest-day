@@ -219,6 +219,13 @@ public class BrightestDayConfig extends Config {
     @ConfigGroup.Pop
     public int selfHealDrainPerSecond = 2;
 
+    
+    public ConfigGroup selfHeal = new ConfigGroup("selfHeal");
+    @ValidatedInt.Restrict(min = 1, max = 200)
+    public int shieldCooldownTicks = 6;
+
+    @ConfigGroup.Pop
+
     public ConfigGroup swarmMissiles = new ConfigGroup("swarmMissiles");
     @ValidatedInt.Restrict(min = 0, max = 1000)
     public int swarmCost = 150;
